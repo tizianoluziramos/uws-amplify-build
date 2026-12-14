@@ -1,0 +1,32 @@
+name: Build uWS for Amplify
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - build.sh
+      - .github/workflows/build.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: amazonlinux:2023
+    steps:
+      - name: Install prerequisites
+        run: |
+          dnf install -y git tar gzip nodejs24 gcc14-c++ gcc14-libstdc++-static cmake make perl-interpreter zlib-devel
+          if ! command -v node >/dev/null; then
+            ln -s "$(command -v node-24)" /usr/local/bin/node
+          fi
+      - uses: actions/checkout@v4
+      - name: Build
+        run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uws-linux-arm64-137
+          path: uws_linux_arm64_137.node
+          if-no-files-found: error
